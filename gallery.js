@@ -1,7 +1,8 @@
 "use strict";
 (async()=>{
  const $=id=>document.getElementById(id),keys=['theme','category','group','role'],labels=['Všechny sady','Kategorie','Podskupiny','Všechny funkce']
- const data=await (await fetch('items.json?v=1')).json()
+ $('reload').onclick=()=>location.reload()
+ const data=await publishedCatalog.load()
  const rows=data.filter(r=>!r.archived&&!r.locked&&!r.id.endsWith('-skin-archive')).map(r=>({r,theme:r.theme,category:discovery.category(r),group:discovery.group(r),role:r.functionalType||'Bez funkce'}))
  const size=24
  let page=0
@@ -27,7 +28,7 @@
   })
   if(q)found.sort((a,b)=>discovery.score(b.r,q)-discovery.score(a.r,q))
   const pages=Math.max(1,Math.ceil(found.length/size))
-  $('count').textContent=found.length?'Nalezeno '+found.length+' z '+rows.length+' · Dostupné v obou editorech':'Žádná shoda. Zkus změnit filtry.'
+  $('count').textContent=!rows.length?'Žádné společné vydané prvky.':found.length?'Nalezeno '+found.length+' z '+rows.length+' · Dostupné v obou editorech':'Žádná shoda. Zkus změnit filtry.'
   $('grid').replaceChildren(...found.slice(page*size,(page+1)*size).map(v=>{
     const b=document.createElement('button'),img=new Image()
     img.loading='lazy';img.alt='';img.src=v.r.sha256+'.png';b.append(img)
